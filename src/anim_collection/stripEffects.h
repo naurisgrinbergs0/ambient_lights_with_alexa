@@ -5,7 +5,6 @@
 #include "../util/strip.h"
 
 namespace StripEffects {
-    constexpr float end = NUM_LEDS - 1.0f;
     constexpr float fullTurn = 6.2831853f;
 
     inline float unit(float value) {
@@ -15,18 +14,6 @@ namespace StripEffects {
     inline float easeOut(float progress) {
         const float remaining = 1.0f - progress;
         return 1.0f - remaining * remaining * remaining;
-    }
-
-    inline float smoothStep(float progress) {
-        const float amount = unit(progress);
-        return amount * amount * (3.0f - 2.0f * amount);
-    }
-
-    inline RgbColor mixColor(const RgbColor& from, const RgbColor& to, float amount) {
-        return RgbColor(
-            from.R + (to.R - from.R) * amount,
-            from.G + (to.G - from.G) * amount,
-            from.B + (to.B - from.B) * amount);
     }
 
     inline uint8_t addChannel(uint8_t base, uint8_t light, float intensity) {
@@ -50,14 +37,5 @@ namespace StripEffects {
         const float fraction = position - left;
         paintPixel(left, color, intensity * (1.0f - fraction));
         paintPixel(left + 1, color, intensity * fraction);
-    }
-
-    inline void paintGlow(float center, float radius, const RgbColor& color, float intensity) {
-        const int first = std::max(0, int(std::floor(center - radius)));
-        const int last = std::min(NUM_LEDS - 1, int(std::ceil(center + radius)));
-        for (int i = first; i <= last; ++i) {
-            const float edge = unit(1.0f - std::abs(i - center) / radius);
-            paintPixel(i, color, intensity * edge * edge);
-        }
     }
 }

@@ -1,9 +1,14 @@
 #pragma once
 
 #include "stripEffects.h"
+#include "anim.h"
 
-namespace LavaFlow {
-    inline void draw(unsigned long elapsed) {
+class LavaFlow : public Anim {
+private:
+    unsigned long startedAt;
+    unsigned long lastFrameAt;
+
+    static void render(unsigned long elapsed) {
         using namespace StripEffects;
         constexpr size_t poolCount = 4;
         const unsigned long periods[poolCount] = {19500, 24600, 29200, 34700};
@@ -31,5 +36,23 @@ namespace LavaFlow {
             const float core = hot * hot;
             setRGB(i, 8 + 120 * warm + 127 * hot, 1 + 28 * warm + 138 * core, 1 + 12 * core);
         }
+        show();
     }
-}
+
+public:
+    void start() override {
+        startedAt = millis();
+        lastFrameAt = startedAt;
+        setBrightness(255);
+        render(0);
+    }
+
+    void onAdvance() override {
+        constexpr unsigned long frameIntervalMs = 33;
+        const unsigned long now = millis();
+        if (now - lastFrameAt >= frameIntervalMs) {
+            lastFrameAt = now;
+            render(now - startedAt);
+        }
+    }
+};

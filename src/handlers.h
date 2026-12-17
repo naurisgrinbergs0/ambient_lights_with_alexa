@@ -10,11 +10,7 @@ Animo animo;
 #include "anim_collection/Firework.h"
 #include "anim_collection/ChristmasLoop/ChristmasLoop.h"
 #include "anim_collection/galacticNebula.h"
-#include "anim_collection/EventHorizon.h"
 #include "anim_collection/LavaFlow.h"
-#include "anim_collection/Prism.h"
-#include "anim_collection/StripScene.h"
-#include "anim_collection/Tide.h"
 #include "anim_collection/Window.h"
 
 enum class LightMode {
@@ -25,9 +21,6 @@ enum class LightMode {
     Christmas,
     Galaxy,
     Firework,
-    Tide,
-    EventHorizon,
-    Prism,
     LavaFlow,
 };
 
@@ -38,7 +31,7 @@ FadeBrightness fadeBrightness(stripState.brightness);
 ChristmasLoop christmasLoop;
 GalacticNebula galacticNebula;
 Firework firework;
-StripScene stripScene;
+LavaFlow lavaFlow;
 Window powerSweep;
 
 bool selectLightMode(LightMode mode) {
@@ -66,11 +59,8 @@ void advanceAllAnims() {
         case LightMode::Firework:
             firework.onAdvance();
             break;
-        case LightMode::Tide:
-        case LightMode::EventHorizon:
-        case LightMode::Prism:
         case LightMode::LavaFlow:
-            stripScene.onAdvance();
+            lavaFlow.onAdvance();
             break;
         default:
             break;
@@ -140,25 +130,8 @@ void handleFirework() {
     }
 }
 
-void handleStripScene(LightMode mode, StripScene::Renderer renderer) {
-    if (selectLightMode(mode)) {
-        stripScene.start(renderer);
-    }
-}
-
-void handleSceneCycle() {
-    switch (lightMode) {
-        case LightMode::Tide:
-            handleStripScene(LightMode::EventHorizon, EventHorizon::draw);
-            break;
-        case LightMode::EventHorizon:
-            handleStripScene(LightMode::Prism, Prism::draw);
-            break;
-        case LightMode::Prism:
-            handleStripScene(LightMode::LavaFlow, LavaFlow::draw);
-            break;
-        default:
-            handleStripScene(LightMode::Tide, Tide::draw);
-            break;
+void handleLavaFlow() {
+    if (selectLightMode(LightMode::LavaFlow)) {
+        lavaFlow.start();
     }
 }
