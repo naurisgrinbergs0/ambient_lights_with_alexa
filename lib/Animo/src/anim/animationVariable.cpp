@@ -1,6 +1,12 @@
 #include "animationVariable.h"
 
 void AnimationVariable::update(float time) {
-    this->easingFunction(this, time);
+    if (time <= 0.0f) {
+        value = startValue;
+    } else if (time >= 1.0f) {
+        value = endValue;
+    } else {
+        easingFunction(*this, time);
+    }
     this->updateCallback(*this);
 }

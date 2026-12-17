@@ -1,36 +1,37 @@
 #include "animation.h"
 
 void Animation::update() {
-    if (this->isActive) {
-        unsigned long currentTime = millis();
-        // update each variable
-        float time = float(currentTime - this->startTime) / this->duration;
-        for (AnimationVariable& var : this->variables) {
-            var.update(time > 1 ? 1 : time);
+    if (!isActive) {
+        return;
+    }
+
+    const unsigned long elapsed = millis() - startTime;
+    const bool finished = elapsed >= duration;
+    const float progress = finished ? 1.0f : float(elapsed) / duration;
+    for (AnimationVariable& var : variables) {
+        var.update(progress);
+    }
+
+    if (!finished) {
+        return;
+    }
+
+    if (isLoop) {
+        if (iterationFinishedCallback) {
+            iterationFinishedCallback();
         }
-
-        // check if the duration has been exceeded
-        if (currentTime - this->startTime >= this->duration) {
-            for (AnimationVariable& var : this->variables) {
-                var.update(1);
-            }
-
-            if (this->isLoop) {
-                if (this->iterationFinishedCallback) {
-                    this->iterationFinishedCallback();
-                }
-                this->start();
-            } else {
-                if (this->finishedCallback) {
-                    this->finishedCallback();
-                    this->isFinished = true;
-                }
-            }
+        start();
+    } else {
+        isActive = false;
+        isFinished = true;
+        if (finishedCallback) {
+            finishedCallback();
         }
     }
 }
 
 void Animation::start() {
+    this->isFinished = false;
     this->isActive = true;
     this->startTime = this->pausedTime == 0
         ? millis()

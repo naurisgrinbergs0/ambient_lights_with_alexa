@@ -1,8 +1,8 @@
 /**
- * Pixel rush loop animation
+ * Brightness pulse loop animation
 */
 #pragma once
-#include "../lib/Animo/src/animo.h"
+#include <animo.h>
 #include "anim.h"
 
 class PulseBrightnessLoop : public Anim {

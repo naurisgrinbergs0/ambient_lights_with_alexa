@@ -5,11 +5,11 @@
 #include "anim/animation.h"
 #include "anim/animationChain.h"
 
-#define ANIMO_LINEAR_EASING reinterpret_cast<EasingFunction>(linearEasing)
-#define ANIMO_QUADRATIC_EASING reinterpret_cast<EasingFunction>(quadraticEasing)
-#define ANIMO_CUBIC_EASING reinterpret_cast<EasingFunction>(cubicEasing)
-#define ANIMO_SIGMOID_EASING reinterpret_cast<EasingFunction>(sigmoidEasing)
-#define ANIMO_FAST_SIGMOID_EASING reinterpret_cast<EasingFunction>(fastSigmoidEasing)
+#define ANIMO_LINEAR_EASING linearEasing
+#define ANIMO_QUADRATIC_EASING quadraticEasing
+#define ANIMO_CUBIC_EASING cubicEasing
+#define ANIMO_SIGMOID_EASING sigmoidEasing
+#define ANIMO_FAST_SIGMOID_EASING fastSigmoidEasing
 
 class Animo {
 private:

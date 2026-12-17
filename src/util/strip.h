@@ -5,9 +5,6 @@ struct StripState {
   NeoPixelBus<NeoGrbFeature, NeoWs2812xMethod> strip = NeoPixelBus<NeoGrbFeature, NeoWs2812xMethod>(NUM_LEDS);
   RgbColor colors[NUM_LEDS];
   u_int8_t brightness = 255;
-  bool isTurningOn = false;
-  bool isTurningOff = false;
-  bool isOn = false;
 };
 StripState stripState = StripState();
 

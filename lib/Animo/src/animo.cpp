@@ -12,21 +12,29 @@ Animo::~Animo() {
 
 
 void Animo::advanceAnimations() {
-    for (Animation* anim: this->animations) {
+    for (size_t i = 0; i < animations.size();) {
+        Animation* anim = animations[i];
         if (anim->isActive) {
             anim->update();
         }
         if (anim->isFinished) {
-            this->removeAnimation(anim, false);
+            delete anim;
+            animations.erase(animations.begin() + i);
+        } else {
+            ++i;
         }
     }
 
-    for (AnimationChain* ch: this->animationChains) {
+    for (size_t i = 0; i < animationChains.size();) {
+        AnimationChain* ch = animationChains[i];
         if (ch->isActive) {
             ch->update();
-        } 
+        }
         if (ch->isFinished) {
-            this->removeAnimationChain(ch, false);
+            delete ch;
+            animationChains.erase(animationChains.begin() + i);
+        } else {
+            ++i;
         }
     }
 }

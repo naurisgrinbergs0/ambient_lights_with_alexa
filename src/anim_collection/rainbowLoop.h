@@ -2,44 +2,35 @@
  * Rainbow loop animation
 */
 #pragma once
-#include "../lib/Animo/src/animo.h"
+#include <animo.h>
 #include "anim.h"
 #include "FadeColor.h"
 
 class RainbowLoop : public Anim {
     private:
         unsigned long duration;
-        FadeColor* transition;
-        Animation* anim;
-
-        RgbColor* colors;
+        FadeColor transition;
 
     public:
-        RainbowLoop(RgbColor* colors): colors(colors){};
+        RainbowLoop(RgbColor* colors): transition(colors) {}
 
         void setDuration(unsigned long duration) {
             this->duration = duration;
         }
 
         void start() override {
-            anim = animo.addAnimation(duration, true);
+            Animation* anim = animo.addAnimation(duration, true);
             anim->addVar(0, 360,
                 [](const AnimationVariable var) {
                     setHSV(var.value, 255, 255, true);
                 },
                 ANIMO_LINEAR_EASING);
 
-            transition = new FadeColor(colors);
-            transition->setDuration(400);
-            transition->setTargetRGB(255, 0, 0);
-            transition->onFinished([this]() {
-                this->anim->start();
-                delete transition;
-                transition = nullptr;
+            transition.setDuration(400);
+            transition.setTargetRGB(255, 0, 0);
+            transition.onFinished([anim]() {
+                anim->start();
             });
-            transition->start();
-            this->isAnimPlaying = true;
-
-            // TODO: should set anim as not playing when it ends (its a loop - so when loop is stopped)
+            transition.start();
         }
 };

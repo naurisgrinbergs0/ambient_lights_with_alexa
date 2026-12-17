@@ -14,7 +14,9 @@ void initOTA(const char* hostname) {
     Serial.println("[OTA] End");
   });
   ArduinoOTA.onProgress([](unsigned int progress, unsigned int total) {
-    Serial.printf("[OTA] Progress: %u%%\n", (progress / (total / 100)));
+    if (total != 0) {
+      Serial.printf("[OTA] Progress: %u%%\n", progress * 100 / total);
+    }
   });
   ArduinoOTA.onError([](ota_error_t error) {
     Serial.printf("[OTA] Error[%u]: ", error);
@@ -26,7 +28,7 @@ void initOTA(const char* hostname) {
   });
 
   ArduinoOTA.begin();
-  Serial.printf("[OTA] Ready. Hostname: %s, IP: %s\n", ArduinoOTA.getHostname(), WiFi.localIP().toString().c_str());
+  Serial.printf("[OTA] Ready. Hostname: %s, IP: %s\n", ArduinoOTA.getHostname().c_str(), WiFi.localIP().toString().c_str());
 }
 
 void handleOTA() {

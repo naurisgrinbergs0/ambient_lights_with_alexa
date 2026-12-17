@@ -3,11 +3,10 @@
 */
 #pragma once
 #include <Arduino.h>
-#include "ChristmasLoop.h"
 
 class ModeChase { 
     private:
-        std::vector<RgbColor> christmasColors = {
+        const RgbColor christmasColors[4] = {
             RgbColor(255, 0, 0),
             RgbColor(0, 255, 0),
             RgbColor(255, 221, 0),
@@ -40,10 +39,13 @@ class ModeChase {
         u_int16_t gapSize;
         bool moveForward;
 
-        ModeChase() {
-            randomizeParamsRate = random(5000, 10000);
-            updateRate = random(100, 1500);
-        };
+        void start() {
+            randomizeParams();
+            index = 0;
+            lastRandomizeParamsTime = millis();
+            lastAdvanceTime = millis() - updateRate;
+            setBrightness(255);
+        }
 
         void randomizeParams() {
             randomizeParamsRate = random(5000, 10000);
@@ -60,7 +62,7 @@ class ModeChase {
                     randomizeParams();
                 }
 
-                u_int8_t colorListSize = christmasColors.size();
+                constexpr uint8_t colorListSize = 4;
                 u_int16_t totalGroupSize = groupSize + gapSize;
                 for (u_int16_t i = 0; i < NUM_LEDS; i++) {
                     // calculate which group this LED belongs to
@@ -81,7 +83,7 @@ class ModeChase {
                 show();
 
                 // increment the index by step size
-                index = (index + stepSize) % (NUM_LEDS * totalGroupSize / colorListSize);
+                index = (index + stepSize) % (totalGroupSize * colorListSize);
             }
         }
     };

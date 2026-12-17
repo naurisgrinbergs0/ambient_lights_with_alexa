@@ -3,8 +3,6 @@
 #include <Arduino.h>
 #include "animationVariable.h"
 
-typedef void (*EasingFunction) (const AnimationVariable *variable, float time);
-
 class Animation {
 private:
     std::vector<AnimationVariable> variables;

@@ -2,7 +2,7 @@
  * Simple color fade
 */
 #pragma once
-#include "../lib/Animo/src/animo.h"
+#include <animo.h>
 #include "anim.h"
 
 class FadeColor : public Anim {
@@ -74,12 +74,14 @@ class FadeColor : public Anim {
                 anim->addVar(0, 255, [&](const AnimationVariable var) {
                     boolean update = false;
                     for (u_int16_t i = 0; i < NUM_LEDS; i++) {
-                        u_int8_t r = (u_int8_t)(rgbStart[i][0] + var.value * values[i][0]);
-                        u_int8_t g = (u_int8_t)(rgbStart[i][1] + var.value * values[i][1]);
-                        u_int8_t b = (u_int8_t)(rgbStart[i][2] + var.value * values[i][2]);
+                        const bool finished = var.value == 255;
+                        u_int8_t r = finished ? rgbTarget[i][0] : (u_int8_t)(rgbStart[i][0] + var.value * values[i][0]);
+                        u_int8_t g = finished ? rgbTarget[i][1] : (u_int8_t)(rgbStart[i][1] + var.value * values[i][1]);
+                        u_int8_t b = finished ? rgbTarget[i][2] : (u_int8_t)(rgbStart[i][2] + var.value * values[i][2]);
                         if (abs(r - colors[i].R) > UPDATE_THRESHOLD 
                             || abs(g - colors[i].G) > UPDATE_THRESHOLD 
-                            || abs(b - colors[i].B) > UPDATE_THRESHOLD) {
+                            || abs(b - colors[i].B) > UPDATE_THRESHOLD
+                            || (finished && (r != colors[i].R || g != colors[i].G || b != colors[i].B))) {
                             setRGB(i, r, g, b);
                             update = true;
                         }

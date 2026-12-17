@@ -4,7 +4,7 @@
 #include <functional>
 
 struct AnimationVariable;
-typedef void (*EasingFunction) (const AnimationVariable *variable, float time);
+using EasingFunction = void (*)(AnimationVariable& variable, float time);
 
 struct AnimationVariable {
     int startValue = 0;

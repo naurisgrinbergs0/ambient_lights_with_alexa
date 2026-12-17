@@ -2,7 +2,7 @@
  * Simple fade brightness animation
 */
 #pragma once
-#include "../lib/Animo/src/animo.h"
+#include <animo.h>
 #include "anim.h"
 
 class FadeBrightness : public Anim {
@@ -31,7 +31,9 @@ class FadeBrightness : public Anim {
             anim = animo.addAnimation(duration);
             anim->addVar(brightness, bTarget,
                 [&](const AnimationVariable var) {
-                    setBrightness(var.value, update);
+                    if (var.value != brightness) {
+                        setBrightness(var.value, update);
+                    }
                 },
                 ANIMO_LINEAR_EASING);
             anim->setFinishedCallback([this]() {

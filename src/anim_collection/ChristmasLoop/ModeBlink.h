@@ -1,94 +1,60 @@
-/**
- * Christmas loop animation - Blink mode
-*/
 #pragma once
+
 #include <Arduino.h>
-#include "ChristmasLoop.h"
 
-class ModeBlink { 
-    private:
-        std::vector<RgbColor> christmasColors = {
-            RgbColor(255, 0, 0),
-            RgbColor(0, 255, 0),
-            RgbColor(255, 221, 0),
-            RgbColor(0, 0, 255)
-        };
-        unsigned long lastRandomizeParamsTime;
-        Animation* anim = nullptr;
-        bool fadeIn = true;
-        
-        bool isReadyToRandomizeParams() {
-            if (!fadeIn && millis() - lastRandomizeParamsTime >= randomizeParamsRate) {
-                lastRandomizeParamsTime = millis();
-                return true;
-            }
-            return false;
-        }
-
-    public:
-        unsigned long randomizeParamsRate;
-        unsigned long fadeTime;
-        u_int16_t offset;
-        u_int16_t groupSize;
-        u_int16_t gapSize;
-        u_int8_t targetBrightness;
-        u_int8_t currentColorIndex;
-
-        ModeBlink() {
-            randomizeParams();
-            startAnim();
-        };
-
-        void randomizeParams() {
-            randomizeParamsRate = random(5000, 10000);
-            targetBrightness = random(50, 255);
-            fadeTime = random(1000, 5000);
-            groupSize = random(1, 6);
-            gapSize = random(10 - groupSize, 30);
-            offset = random(0, gapSize);
-            currentColorIndex = random(0, 4);
-        }
-
-        void startAnim() {
-            anim = animo.addAnimation(fadeTime, true);
-            anim->setIterationFinishedCallback([this]() {
-                updateAll();
-                fadeIn = !fadeIn;
-            });
-            // anim->addVar(0, targetBrightness, [&](const AnimationVariable var) {
-            //     setBrightness(fadeIn ? var.value : targetBrightness - var.value, true);
-            // }, ANIMO_CUBIC_EASING);
-
-            anim->addVar(0, targetBrightness, [&](const AnimationVariable var) {
-                static unsigned long lastShowTime = 0;
-                unsigned long now = millis();
-                u_int8_t b = fadeIn ? var.value : targetBrightness - var.value;
-                // throttle Show to ~60Hz (16 ms)
-                bool doShow = (now - lastShowTime) >= 16;
-                setBrightness(b, doShow);
-                if (doShow) lastShowTime = now;
-            }, ANIMO_CUBIC_EASING);
-
-            anim->start();
-        }
-
-        void updateAll() {
-            if (isReadyToRandomizeParams()) {
-                randomizeParams();
-
-                for (u_int16_t i = 0; i < NUM_LEDS; i++) {
-                    u_int16_t groupPosition = (i + offset) % (groupSize + gapSize);
-
-                    if (groupPosition < groupSize) {
-                        setRGB(i,
-                            christmasColors[currentColorIndex].R, 
-                            christmasColors[currentColorIndex].G, 
-                            christmasColors[currentColorIndex].B
-                        );
-                    } else {
-                        setRGB(i, 0, 0, 0);
-                    }
-                }
-            }
-        }
+class ModeBlink {
+private:
+    const RgbColor christmasColors[4] = {
+        RgbColor(255, 0, 0),
+        RgbColor(0, 255, 0),
+        RgbColor(255, 221, 0),
+        RgbColor(0, 0, 255)
     };
+    bool fadingIn;
+    uint8_t targetBrightness;
+    unsigned long patternStarted;
+    unsigned long patternDuration;
+    unsigned long fadeDuration;
+
+    void preparePattern() {
+        patternStarted = millis();
+        patternDuration = random(5000, 10000);
+        targetBrightness = random(50, 255);
+        fadeDuration = random(1000, 5000);
+        const uint16_t groupSize = random(1, 6);
+        const uint16_t gapSize = random(10 - groupSize, 30);
+        const uint16_t offset = random(0, gapSize);
+        const RgbColor color = christmasColors[random(0, 4)];
+
+        clear();
+        for (uint16_t i = 0; i < NUM_LEDS; ++i) {
+            if ((i + offset) % (groupSize + gapSize) < groupSize) {
+                setRGB(i, color.R, color.G, color.B);
+            }
+        }
+    }
+
+public:
+    void start() {
+        fadingIn = true;
+        preparePattern();
+        setBrightness(0, true);
+
+        Animation* animation = animo.addAnimation(fadeDuration, true);
+        animation->addVar(0, 255, [this](const AnimationVariable frame) {
+            const uint8_t level = fadingIn ? frame.value : 255 - frame.value;
+            const uint8_t brightness = targetBrightness * level / 255;
+            if (brightness != stripState.brightness) {
+                setBrightness(brightness, true);
+            }
+        }, ANIMO_CUBIC_EASING);
+        animation->setIterationFinishedCallback([this, animation]() {
+            fadingIn = !fadingIn;
+            if (fadingIn && millis() - patternStarted >= patternDuration) {
+                preparePattern();
+                animation->duration = fadeDuration;
+            }
+        });
+        animation->start();
+    }
+};

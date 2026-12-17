@@ -11,30 +11,36 @@ Animation* AnimationChain::currAnim() {
 }
 
 void AnimationChain::update() {
-    if (this->isActive) {
-        bool isLast = (unsigned int)(this->playingAnimIndex + 1) >= this->animations.size();
+    if (!isActive) {
+        return;
+    }
 
-        if (currAnim()->isFinished) {
-            if (!isLast) {
-                this->playingAnimIndex++;
-                this->currAnim()->start();
-            } else {
-                if (this->isLoop) {
-                    this->start();
-                } else {
-                    if (this->finishedCallback) {
-                        this->finishedCallback();
-                        this->isFinished = true;
-                    }
-                }
-            }
+    currAnim()->update();
+    if (!currAnim()->isFinished) {
+        return;
+    }
+
+    if (playingAnimIndex + 1U < animations.size()) {
+        ++playingAnimIndex;
+        currAnim()->start();
+    } else if (isLoop) {
+        start();
+    } else {
+        isActive = false;
+        isFinished = true;
+        if (finishedCallback) {
+            finishedCallback();
         }
-        this->currAnim()->update();
     }
 }
 
 void AnimationChain::start() {
     this->playingAnimIndex = 0;
+    this->isFinished = this->animations.empty();
+    if (this->isFinished) {
+        this->isActive = false;
+        return;
+    }
     this->isActive = true;
 
     this->currAnim()->start();
