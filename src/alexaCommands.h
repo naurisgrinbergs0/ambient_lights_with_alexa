@@ -17,7 +17,7 @@ public:
             return;
         }
 
-        if (state && !isInRange(percent, 1, 55)) {
+        if (state && !isInRange(percent, 1, 60)) {
             return;
         }
 
@@ -40,6 +40,8 @@ public:
             handleChristmasMood();
         } else if (isInRange(percent, 51, 55)) { // Galaxy - 53
             handleGalaxy();
+        } else if (isInRange(percent, 56, 60)) { // Firework - 58
+            handleFirework();
         }
     }
 
