@@ -42,8 +42,8 @@ public:
             handleGalaxy();
         } else if (isInRange(percent, 56, 60)) { // Firework - 58
             handleFirework();
-        } else if (isInRange(percent, 61, 65)) { // Lava Lamp - 63
-            handleLavaFlow();
+        } else if (isInRange(percent, 61, 65)) { // Cycle effects - 63
+            handleEffectCycle();
         }
     }
 

@@ -11,6 +11,11 @@ Animo animo;
 #include "anim_collection/ChristmasLoop/ChristmasLoop.h"
 #include "anim_collection/galacticNebula.h"
 #include "anim_collection/LavaFlow.h"
+#include "anim_collection/NightTrain.h"
+#include "anim_collection/LightningStorm.h"
+#include "anim_collection/RedRush.h"
+#include "anim_collection/KineticSand.h"
+#include "anim_collection/StripScene.h"
 #include "anim_collection/Window.h"
 
 enum class LightMode {
@@ -22,6 +27,10 @@ enum class LightMode {
     Galaxy,
     Firework,
     LavaFlow,
+    NightTrain,
+    LightningStorm,
+    RedRush,
+    KineticSand,
 };
 
 LightMode lightMode = LightMode::Off;
@@ -32,6 +41,7 @@ ChristmasLoop christmasLoop;
 GalacticNebula galacticNebula;
 Firework firework;
 LavaFlow lavaFlow;
+StripScene stripScene;
 Window powerSweep;
 
 bool selectLightMode(LightMode mode) {
@@ -61,6 +71,12 @@ void advanceAllAnims() {
             break;
         case LightMode::LavaFlow:
             lavaFlow.onAdvance();
+            break;
+        case LightMode::NightTrain:
+        case LightMode::LightningStorm:
+        case LightMode::RedRush:
+        case LightMode::KineticSand:
+            stripScene.onAdvance();
             break;
         default:
             break;
@@ -133,5 +149,30 @@ void handleFirework() {
 void handleLavaFlow() {
     if (selectLightMode(LightMode::LavaFlow)) {
         lavaFlow.start();
+    }
+}
+
+void handleEffectCycle() {
+    // Enter at Lava Lamp from any unrelated mode, including Off.
+    switch (lightMode) {
+        case LightMode::LavaFlow:
+            selectLightMode(LightMode::NightTrain);
+            stripScene.start(NightTrain::draw);
+            break;
+        case LightMode::NightTrain:
+            selectLightMode(LightMode::LightningStorm);
+            stripScene.start(LightningStorm::draw);
+            break;
+        case LightMode::LightningStorm:
+            selectLightMode(LightMode::RedRush);
+            stripScene.start(RedRush::draw);
+            break;
+        case LightMode::RedRush:
+            selectLightMode(LightMode::KineticSand);
+            stripScene.start(KineticSand::draw);
+            break;
+        default:
+            handleLavaFlow();
+            break;
     }
 }

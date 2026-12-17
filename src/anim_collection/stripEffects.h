@@ -5,6 +5,7 @@
 #include "../util/strip.h"
 
 namespace StripEffects {
+    constexpr float end = NUM_LEDS - 1.0f;
     constexpr float fullTurn = 6.2831853f;
 
     inline float unit(float value) {
@@ -37,5 +38,14 @@ namespace StripEffects {
         const float fraction = position - left;
         paintPixel(left, color, intensity * (1.0f - fraction));
         paintPixel(left + 1, color, intensity * fraction);
+    }
+
+    inline void paintGlow(float center, float radius, const RgbColor& color, float intensity) {
+        const int first = std::max(0, int(std::floor(center - radius)));
+        const int last = std::min(NUM_LEDS - 1, int(std::ceil(center + radius)));
+        for (int i = first; i <= last; ++i) {
+            const float edge = unit(1.0f - std::abs(i - center) / radius);
+            paintPixel(i, color, intensity * edge * edge);
+        }
     }
 }
