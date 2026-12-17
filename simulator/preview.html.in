@@ -156,12 +156,9 @@
             <button type="button" data-command="3" data-mode="1" aria-pressed="false"><span class="swatch" style="--swatch:#fffdf1" aria-hidden="true"></span>White</button>
             <button type="button" data-command="8" data-mode="0" aria-pressed="true"><span class="swatch" aria-hidden="true"></span>Off</button>
             <button type="button" data-command="13">Toggle</button>
-            <button type="button" data-command="18" data-mode="2" aria-pressed="false"><span class="swatch" style="--swatch:#ffe1a0" aria-hidden="true"></span>Night light</button>
-            <button type="button" data-command="23" data-mode="3" aria-pressed="false"><span class="swatch" style="--swatch:conic-gradient(#f06c68,#fff193,#99d695,#a89bff,#f06c68)" aria-hidden="true"></span>Rainbow</button>
-            <button type="button" data-command="28" data-mode="4" aria-pressed="false"><span class="swatch" style="--swatch:#c6e7ff" aria-hidden="true"></span>Pixel rush</button>
-            <button type="button" data-command="33" data-mode="5" aria-pressed="false"><span class="swatch" style="--swatch:#ff6660" aria-hidden="true"></span>Danger</button>
-            <button type="button" data-command="38" data-mode="6" aria-pressed="false"><span class="swatch" style="--swatch:#fb8abd" aria-hidden="true"></span>Netflix &amp; Chill</button>
-            <button type="button" data-command="48" data-mode="7" aria-pressed="false"><span class="swatch" style="--swatch:#a9df95" aria-hidden="true"></span>Christmas</button>
+            <button type="button" data-command="28" data-mode="2" aria-pressed="false"><span class="swatch" style="--swatch:#c6e7ff" aria-hidden="true"></span>Pixel rush</button>
+            <button type="button" data-command="38" data-mode="3" aria-pressed="false"><span class="swatch" style="--swatch:#fb8abd" aria-hidden="true"></span>Netflix &amp; Chill</button>
+            <button type="button" data-command="48" data-mode="4" aria-pressed="false"><span class="swatch" style="--swatch:#a9df95" aria-hidden="true"></span>Christmas</button>
           </div>
         </fieldset>
         <p class="helper">Press Christmas again to switch between Chase and Blink.</p>
@@ -198,6 +195,7 @@
     const modeControls = document.getElementById('mode-controls');
     const playbackControls = document.getElementById('playback-controls');
     const modeButtons = [...modeControls.querySelectorAll('button[data-mode]')];
+    const christmasMode = Number(modeControls.querySelector('[data-command="48"]').dataset.mode);
     const pauseButton = document.getElementById('pause');
     const stepButton = document.getElementById('step');
     const speed = document.getElementById('speed');
@@ -268,8 +266,8 @@
       for (const button of modeButtons) {
         button.setAttribute('aria-pressed', String(button === selected));
       }
-      christmasBlink = mode === 7 && (previousMode === 7 && command === 48 && !christmasBlink);
-      modeLabel.textContent = mode === 7
+      christmasBlink = mode === christmasMode && (previousMode === christmasMode && command === 48 && !christmasBlink);
+      modeLabel.textContent = mode === christmasMode
         ? (christmasBlink ? 'Christmas · Blink' : 'Christmas · Chase')
         : selected.textContent.trim();
       modeLabel.dataset.active = String(mode !== 0);

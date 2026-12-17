@@ -50,7 +50,7 @@ private:
             //     }
             //     RgbColor backgroundColor = get(i);
             
-            //     RgbColor cloudColor = HSVtoRGB((u_int16_t)gradVal, 255, 255);
+            //     RgbColor cloudColor = RgbColor(HsbColor(gradVal / 360.0f, 1.0f, 1.0f));
 
             //     // Calculate the blending factor based on the distance from the cloud center
             //     float distanceFromCenter = abs(i - var.value);

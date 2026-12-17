@@ -5,8 +5,6 @@
 Animo animo;
 
 #include "anim_collection/fadeBrightness.h"
-#include "anim_collection/PulseBrightnessLoop.h"
-#include "anim_collection/rainbowLoop.h"
 #include "anim_collection/pixelRushLoop.h"
 #include "anim_collection/FadeColor.h"
 #include "anim_collection/ChristmasLoop/ChristmasLoop.h"
@@ -15,18 +13,13 @@ Animo animo;
 enum class LightMode {
     Off,
     White,
-    NightLight,
-    Rainbow,
     PixelRush,
-    Danger,
     NetflixAndChill,
     Christmas,
 };
 
 LightMode lightMode = LightMode::Off;
-RainbowLoop rainbowLoop(stripState.colors);
 PixelRushLoop pixelRushLoop;
-PulseBrightnessLoop pulseBrightnessLoop;
 FadeColor fadeColor(stripState.colors);
 FadeBrightness fadeBrightness(stripState.brightness);
 ChristmasLoop christmasLoop;
@@ -72,47 +65,10 @@ void handleLightToggle() {
     }
 }
 
-void handleNightLight() {
-    if (!selectLightMode(LightMode::NightLight)) {
-        return;
-    }
-
-    fadeBrightness.setTargetBrightness(255);
-    fadeBrightness.setDuration(500);
-    fadeBrightness.setUpdate(true);
-    fadeBrightness.start();
-
-    for (uint16_t i = 0; i < NUM_LEDS; ++i) {
-        const uint8_t level = i < 110 ? 0 : 255;
-        fadeColor.setTargetRGB(i, level, level, level);
-    }
-    fadeColor.setDuration(500);
-    fadeColor.start();
-}
-
-void handleRainbow() {
-    if (selectLightMode(LightMode::Rainbow)) {
-        setBrightness(255);
-        rainbowLoop.setDuration(10000);
-        rainbowLoop.start();
-    }
-}
-
 void handlePixelRush() {
     if (selectLightMode(LightMode::PixelRush)) {
         setBrightness(255);
         pixelRushLoop.start();
-    }
-}
-
-void handleDanger() {
-    if (selectLightMode(LightMode::Danger)) {
-        setRGB(255, 0, 0);
-        pulseBrightnessLoop.setFadeInDuration(2000);
-        pulseBrightnessLoop.setFadeOutDuration(1000);
-        pulseBrightnessLoop.setStartBrightness(0);
-        pulseBrightnessLoop.setEndBrightness(255);
-        pulseBrightnessLoop.start();
     }
 }
 

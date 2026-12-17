@@ -5,6 +5,7 @@
 #include "util/server.h"
 #include "util/ota.h"
 #include "alexaCommands.h"
+#include "anim_collection/PulseBrightnessLoop.h"
 
 #define SET_UP_WIFI_AND_SERVER 1
 #define TEST_MODE 0

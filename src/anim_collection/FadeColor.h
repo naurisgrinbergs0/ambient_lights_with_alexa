@@ -21,7 +21,7 @@ class FadeColor : public Anim {
         float values[NUM_LEDS][3];
         // rgb
         u_int8_t rgbStart[NUM_LEDS][3];
-        u_int8_t rgbTarget[NUM_LEDS][3];
+        RgbColor rgbTarget;
         ColorMode colorMode = ColorMode::NONE;
 
     public:
@@ -33,17 +33,7 @@ class FadeColor : public Anim {
 
         void setTargetRGB(u_int8_t rTarget, u_int8_t gTarget, u_int8_t bTarget) {
             colorMode = ColorMode::RGB;
-            for (u_int16_t i = 0; i < NUM_LEDS; i++) {
-                this->rgbTarget[i][0] = rTarget;
-                this->rgbTarget[i][1] = gTarget;
-                this->rgbTarget[i][2] = bTarget;
-            }
-        }
-        void setTargetRGB(u_int16_t pixel, u_int8_t rTarget, u_int8_t gTarget, u_int8_t bTarget) {
-            colorMode = ColorMode::RGB;
-            this->rgbTarget[pixel][0] = rTarget;
-            this->rgbTarget[pixel][1] = gTarget;
-            this->rgbTarget[pixel][2] = bTarget;
+            rgbTarget = RgbColor(rTarget, gTarget, bTarget);
         }
 
         void start() override {
@@ -57,9 +47,9 @@ class FadeColor : public Anim {
                     rgbStart[i][0] = colors[i].R;
                     rgbStart[i][1] = colors[i].G;
                     rgbStart[i][2] = colors[i].B;
-                    values[i][0] = (rgbTarget[i][0] - colors[i].R) / 255.0;
-                    values[i][1] = (rgbTarget[i][1] - colors[i].G) / 255.0;
-                    values[i][2] = (rgbTarget[i][2] - colors[i].B) / 255.0;
+                    values[i][0] = (rgbTarget.R - colors[i].R) / 255.0;
+                    values[i][1] = (rgbTarget.G - colors[i].G) / 255.0;
+                    values[i][2] = (rgbTarget.B - colors[i].B) / 255.0;
                 }
             }
 
@@ -75,9 +65,9 @@ class FadeColor : public Anim {
                     boolean update = false;
                     for (u_int16_t i = 0; i < NUM_LEDS; i++) {
                         const bool finished = var.value == 255;
-                        u_int8_t r = finished ? rgbTarget[i][0] : (u_int8_t)(rgbStart[i][0] + var.value * values[i][0]);
-                        u_int8_t g = finished ? rgbTarget[i][1] : (u_int8_t)(rgbStart[i][1] + var.value * values[i][1]);
-                        u_int8_t b = finished ? rgbTarget[i][2] : (u_int8_t)(rgbStart[i][2] + var.value * values[i][2]);
+                        u_int8_t r = finished ? rgbTarget.R : (u_int8_t)(rgbStart[i][0] + var.value * values[i][0]);
+                        u_int8_t g = finished ? rgbTarget.G : (u_int8_t)(rgbStart[i][1] + var.value * values[i][1]);
+                        u_int8_t b = finished ? rgbTarget.B : (u_int8_t)(rgbStart[i][2] + var.value * values[i][2]);
                         if (abs(r - colors[i].R) > UPDATE_THRESHOLD 
                             || abs(g - colors[i].G) > UPDATE_THRESHOLD 
                             || abs(b - colors[i].B) > UPDATE_THRESHOLD

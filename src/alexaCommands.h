@@ -28,14 +28,8 @@ public:
             handleLightsOn();
         } else if (isInRange(percent, 11, 15)) { // Toggle - 13
             handleLightToggle();
-        } else if (isInRange(percent, 16, 20)) { // Night light - 18
-            handleNightLight();
-        } else if (isInRange(percent, 21, 25)) { // Rainbow - 23
-            handleRainbow();
         } else if (isInRange(percent, 26, 30)) { // Pixel rush - 28
             handlePixelRush();
-        } else if (isInRange(percent, 31, 35)) { // Danger - 33
-            handleDanger();
         } else if (isInRange(percent, 36, 40)) { // Netflix and Chill - 38
             handleNetflixAndChill();
         } else if (isInRange(percent, 41, 45)) { // Restart - 43
