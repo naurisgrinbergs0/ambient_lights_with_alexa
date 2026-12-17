@@ -17,7 +17,7 @@ public:
             return;
         }
 
-        if (state && !isInRange(percent, 1, 60)) {
+        if (state && !isInRange(percent, 1, 65)) {
             return;
         }
 
@@ -42,6 +42,8 @@ public:
             handleGalaxy();
         } else if (isInRange(percent, 56, 60)) { // Firework - 58
             handleFirework();
+        } else if (isInRange(percent, 61, 65)) { // Cycle effects - 63
+            handleSceneCycle();
         }
     }
 

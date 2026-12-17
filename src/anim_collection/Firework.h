@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include "anim.h"
+#include "stripEffects.h"
 
 class Firework : public Anim {
 private:
@@ -48,35 +49,6 @@ private:
     uint8_t shellCount;
     uint8_t primaryPalette;
 
-    static uint8_t addChannel(uint8_t base, uint8_t light, float intensity) {
-        const int combined = base + int(light * intensity);
-        return std::min(combined, 255);
-    }
-
-    static void paintPixel(int pixel, const RgbColor& color, float intensity) {
-        if (pixel < 0 || pixel >= NUM_LEDS || intensity <= 0.0f) {
-            return;
-        }
-
-        const RgbColor base = get(pixel);
-        setRGB(uint16_t(pixel),
-            addChannel(base.R, color.R, intensity),
-            addChannel(base.G, color.G, intensity),
-            addChannel(base.B, color.B, intensity));
-    }
-
-    static void paintPoint(float position, const RgbColor& color, float intensity) {
-        const int left = int(std::floor(position));
-        const float fraction = position - left;
-        paintPixel(left, color, intensity * (1.0f - fraction));
-        paintPixel(left + 1, color, intensity * fraction);
-    }
-
-    static float easeOut(float progress) {
-        const float remaining = 1.0f - progress;
-        return 1.0f - remaining * remaining * remaining;
-    }
-
     void beginVolley(unsigned long now) {
         startedAt = now;
         shellCount = volleyNumber % 3 == 2 ? 2 : 1;
@@ -110,6 +82,7 @@ private:
     }
 
     static void drawLift(const Shell& shell, unsigned long elapsed) {
+        using StripEffects::paintPoint;
         constexpr int tail = NUM_LEDS / 10 + 3;
         const float start = shell.fromRight ? farEnd : 0.0f;
         const float direction = shell.fromRight ? -1.0f : 1.0f;
@@ -126,6 +99,7 @@ private:
     }
 
     static void drawBurstFront(const Shell& shell, const Palette& palette, unsigned long age) {
+        using StripEffects::paintPoint;
         constexpr unsigned long coreMs = 185;
         constexpr unsigned long waveMs = 860;
         if (age < coreMs) {
@@ -140,7 +114,7 @@ private:
         if (age < waveMs) {
             const float progress = float(age) / waveMs;
             const float range = std::min(shell.center, farEnd - shell.center);
-            const float distance = range * 0.92f * easeOut(progress);
+            const float distance = range * 0.92f * StripEffects::easeOut(progress);
             for (int side : {-1, 1}) {
                 const float front = shell.center + side * distance;
                 for (int i = 0; i < 6; ++i) {
@@ -153,6 +127,7 @@ private:
     }
 
     void drawBurst(const Shell& shell, unsigned long age) {
+        using StripEffects::paintPoint;
         const Palette& palette = palettes[shell.palette];
         drawBurstFront(shell, palette, age);
         const RgbColor ember(255, 122, 34);
@@ -164,7 +139,7 @@ private:
 
             const unsigned long time = age - spark.delay;
             const float progress = float(time) / spark.lifetime;
-            const float position = shell.center + spark.distance * easeOut(progress);
+            const float position = shell.center + spark.distance * StripEffects::easeOut(progress);
             const float flicker = float((time + spark.flickerOffset) % spark.flickerPeriod) / spark.flickerPeriod;
             const float shimmer = 1.0f - std::abs(2.0f * flicker - 1.0f);
             const float remaining = 1.0f - progress;

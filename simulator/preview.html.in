@@ -161,9 +161,11 @@
             <button type="button" data-command="48" data-mode="4" aria-pressed="false"><span class="swatch" style="--swatch:#a9df95" aria-hidden="true"></span>Christmas</button>
             <button type="button" data-command="53" data-mode="5" aria-pressed="false"><span class="swatch" style="--swatch:linear-gradient(135deg,#bb9bff,#60d4ff)" aria-hidden="true"></span>Galaxy</button>
             <button type="button" data-command="58" data-mode="6" aria-pressed="false"><span class="swatch" style="--swatch:linear-gradient(135deg,#ffdb8d,#f87a9f)" aria-hidden="true"></span>Firework</button>
+            <button type="button" data-command="63" data-mode="7" aria-pressed="false"><span class="swatch" style="--swatch:linear-gradient(135deg,#94fff0,#a479ff,#ff9b67)" aria-hidden="true"></span>Cycle effects</button>
           </div>
         </fieldset>
         <p class="helper">Press Christmas again to switch between Chase and Blink.</p>
+        <p class="helper">Cycle effects steps through Tide, Event Horizon, Prism, and Lava Flow.</p>
       </section>
 
       <section class="panel controls" aria-labelledby="playback-heading">
@@ -198,6 +200,9 @@
     const playbackControls = document.getElementById('playback-controls');
     const modeButtons = [...modeControls.querySelectorAll('button[data-mode]')];
     const christmasMode = Number(modeControls.querySelector('[data-command="48"]').dataset.mode);
+    const cycleButton = modeControls.querySelector('[data-command="63"]');
+    const firstSceneMode = Number(cycleButton.dataset.mode);
+    const sceneNames = ['Tide', 'Event Horizon', 'Prism', 'Lava Flow'];
     const pauseButton = document.getElementById('pause');
     const stepButton = document.getElementById('step');
     const speed = document.getElementById('speed');
@@ -264,14 +269,15 @@
 
     function updateMode(previousMode, command) {
       const mode = firmware.active_mode();
-      const selected = modeButtons.find(button => Number(button.dataset.mode) === mode);
+      const scene = sceneNames[mode - firstSceneMode];
+      const selected = scene ? cycleButton : modeButtons.find(button => Number(button.dataset.mode) === mode);
       for (const button of modeButtons) {
         button.setAttribute('aria-pressed', String(button === selected));
       }
       christmasBlink = mode === christmasMode && (previousMode === christmasMode && command === 48 && !christmasBlink);
       modeLabel.textContent = mode === christmasMode
         ? (christmasBlink ? 'Christmas · Blink' : 'Christmas · Chase')
-        : selected.textContent.trim();
+        : (scene ?? selected.textContent.trim());
       modeLabel.dataset.active = String(mode !== 0);
     }
 

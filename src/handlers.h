@@ -10,6 +10,11 @@ Animo animo;
 #include "anim_collection/Firework.h"
 #include "anim_collection/ChristmasLoop/ChristmasLoop.h"
 #include "anim_collection/galacticNebula.h"
+#include "anim_collection/EventHorizon.h"
+#include "anim_collection/LavaFlow.h"
+#include "anim_collection/Prism.h"
+#include "anim_collection/StripScene.h"
+#include "anim_collection/Tide.h"
 #include "anim_collection/Window.h"
 
 enum class LightMode {
@@ -20,6 +25,10 @@ enum class LightMode {
     Christmas,
     Galaxy,
     Firework,
+    Tide,
+    EventHorizon,
+    Prism,
+    LavaFlow,
 };
 
 LightMode lightMode = LightMode::Off;
@@ -29,6 +38,7 @@ FadeBrightness fadeBrightness(stripState.brightness);
 ChristmasLoop christmasLoop;
 GalacticNebula galacticNebula;
 Firework firework;
+StripScene stripScene;
 Window powerSweep;
 
 bool selectLightMode(LightMode mode) {
@@ -43,14 +53,27 @@ bool selectLightMode(LightMode mode) {
 }
 
 void advanceAllAnims() {
-    if (lightMode == LightMode::PixelRush) {
-        pixelRushLoop.onAdvance();
-    } else if (lightMode == LightMode::Christmas) {
-        christmasLoop.onAdvance();
-    } else if (lightMode == LightMode::Galaxy) {
-        galacticNebula.onAdvance();
-    } else if (lightMode == LightMode::Firework) {
-        firework.onAdvance();
+    switch (lightMode) {
+        case LightMode::PixelRush:
+            pixelRushLoop.onAdvance();
+            break;
+        case LightMode::Christmas:
+            christmasLoop.onAdvance();
+            break;
+        case LightMode::Galaxy:
+            galacticNebula.onAdvance();
+            break;
+        case LightMode::Firework:
+            firework.onAdvance();
+            break;
+        case LightMode::Tide:
+        case LightMode::EventHorizon:
+        case LightMode::Prism:
+        case LightMode::LavaFlow:
+            stripScene.onAdvance();
+            break;
+        default:
+            break;
     }
 }
 
@@ -114,5 +137,28 @@ void handleGalaxy() {
 void handleFirework() {
     if (selectLightMode(LightMode::Firework)) {
         firework.start();
+    }
+}
+
+void handleStripScene(LightMode mode, StripScene::Renderer renderer) {
+    if (selectLightMode(mode)) {
+        stripScene.start(renderer);
+    }
+}
+
+void handleSceneCycle() {
+    switch (lightMode) {
+        case LightMode::Tide:
+            handleStripScene(LightMode::EventHorizon, EventHorizon::draw);
+            break;
+        case LightMode::EventHorizon:
+            handleStripScene(LightMode::Prism, Prism::draw);
+            break;
+        case LightMode::Prism:
+            handleStripScene(LightMode::LavaFlow, LavaFlow::draw);
+            break;
+        default:
+            handleStripScene(LightMode::Tide, Tide::draw);
+            break;
     }
 }
