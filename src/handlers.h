@@ -8,6 +8,7 @@ Animo animo;
 #include "anim_collection/pixelRushLoop.h"
 #include "anim_collection/FadeColor.h"
 #include "anim_collection/ChristmasLoop/ChristmasLoop.h"
+#include "anim_collection/galacticNebula.h"
 #include "anim_collection/Window.h"
 
 enum class LightMode {
@@ -16,6 +17,7 @@ enum class LightMode {
     PixelRush,
     NetflixAndChill,
     Christmas,
+    Galaxy,
 };
 
 LightMode lightMode = LightMode::Off;
@@ -23,6 +25,7 @@ PixelRushLoop pixelRushLoop;
 FadeColor fadeColor(stripState.colors);
 FadeBrightness fadeBrightness(stripState.brightness);
 ChristmasLoop christmasLoop;
+GalacticNebula galacticNebula;
 Window powerSweep;
 
 bool selectLightMode(LightMode mode) {
@@ -41,6 +44,8 @@ void advanceAllAnims() {
         pixelRushLoop.onAdvance();
     } else if (lightMode == LightMode::Christmas) {
         christmasLoop.onAdvance();
+    } else if (lightMode == LightMode::Galaxy) {
+        galacticNebula.onAdvance();
     }
 }
 
@@ -92,5 +97,11 @@ void handleChristmasMood() {
         christmasLoop.start();
     } else {
         christmasLoop.changeMode();
+    }
+}
+
+void handleGalaxy() {
+    if (selectLightMode(LightMode::Galaxy)) {
+        galacticNebula.start();
     }
 }

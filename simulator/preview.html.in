@@ -159,6 +159,7 @@
             <button type="button" data-command="28" data-mode="2" aria-pressed="false"><span class="swatch" style="--swatch:#c6e7ff" aria-hidden="true"></span>Pixel rush</button>
             <button type="button" data-command="38" data-mode="3" aria-pressed="false"><span class="swatch" style="--swatch:#fb8abd" aria-hidden="true"></span>Netflix &amp; Chill</button>
             <button type="button" data-command="48" data-mode="4" aria-pressed="false"><span class="swatch" style="--swatch:#a9df95" aria-hidden="true"></span>Christmas</button>
+            <button type="button" data-command="53" data-mode="5" aria-pressed="false"><span class="swatch" style="--swatch:linear-gradient(135deg,#bb9bff,#60d4ff)" aria-hidden="true"></span>Galaxy</button>
           </div>
         </fieldset>
         <p class="helper">Press Christmas again to switch between Chase and Blink.</p>
